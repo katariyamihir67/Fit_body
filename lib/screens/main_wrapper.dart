@@ -8,6 +8,7 @@ import 'progress/progress_screen.dart';
 import 'nutrition/nutrition_screen.dart';
 import 'profile/profile_screen.dart';
 import '../core/theme/app_colors.dart';
+import '../core/utils/responsive_layout.dart';
 
 class MainWrapper extends StatelessWidget {
   const MainWrapper({Key? key}) : super(key: key);
@@ -17,9 +18,48 @@ class MainWrapper extends StatelessWidget {
     return Consumer<AppState>(
       builder: (context, appState, child) {
         return Scaffold(
-          body: _buildBody(appState.currentIndex),
-          extendBody: true,
-          bottomNavigationBar: Container(
+          body: ResponsiveLayout(
+            mobile: _buildMobileLayout(appState),
+            desktop: _buildDesktopLayout(appState),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDesktopLayout(AppState appState) {
+    return Row(
+      children: [
+        NavigationRail(
+          backgroundColor: AppColors.surface,
+          selectedIndex: appState.currentIndex,
+          onDestinationSelected: (index) => appState.setIndex(index),
+          labelType: NavigationRailLabelType.all,
+          selectedLabelTextStyle: const TextStyle(color: AppColors.primary, fontSize: 12),
+          unselectedLabelTextStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          selectedIconTheme: const IconThemeData(color: AppColors.primary),
+          unselectedIconTheme: const IconThemeData(color: AppColors.textSecondary),
+          destinations: [
+            _buildRailItem(Icons.home_outlined, Icons.home, 'Home'),
+            _buildRailItem(Icons.fitness_center_outlined, Icons.fitness_center, 'Workouts'),
+            _buildRailItem(Icons.bar_chart_outlined, Icons.bar_chart, 'Progress'),
+            _buildRailItem(Icons.restaurant_outlined, Icons.restaurant, 'Nutrition'),
+            _buildRailItem(Icons.person_outline, Icons.person, 'Profile'),
+          ],
+        ),
+        const VerticalDivider(thickness: 1, width: 1, color: AppColors.glassBorder),
+        Expanded(child: _buildBody(appState.currentIndex)),
+      ],
+    );
+  }
+
+  Widget _buildMobileLayout(AppState appState) {
+    return Stack(
+      children: [
+        _buildBody(appState.currentIndex),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
@@ -63,8 +103,16 @@ class MainWrapper extends StatelessWidget {
               ),
             ),
           ),
-        );
-      },
+        ),
+      ],
+    );
+  }
+
+  NavigationRailDestination _buildRailItem(IconData icon, IconData activeIcon, String label) {
+    return NavigationRailDestination(
+      icon: Icon(icon),
+      selectedIcon: Icon(activeIcon),
+      label: Text(label),
     );
   }
 

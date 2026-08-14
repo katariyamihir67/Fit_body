@@ -136,7 +136,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Image.network(
           imageUrl,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(color: AppColors.surface),
+          errorBuilder: (_, __, ___) => Container(
+            color: AppColors.surface,
+            child: const Center(
+              child: Icon(
+                Icons.image_not_supported_outlined,
+                color: AppColors.primary,
+                size: 64,
+              ),
+            ),
+          ),
         ),
         // Multi-layer gradient for depth
         Container(

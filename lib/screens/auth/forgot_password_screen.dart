@@ -15,7 +15,6 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  final _newPasswordController = TextEditingController();
   final _authService = AuthService();
   bool _isLoading = false;
 
@@ -24,7 +23,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() => _isLoading = true);
       final error = await _authService.resetPassword(
         _emailController.text.trim(),
-        _newPasswordController.text,
       );
       setState(() => _isLoading = false);
 
@@ -47,7 +45,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   void dispose() {
     _emailController.dispose();
-    _newPasswordController.dispose();
     super.dispose();
   }
 
@@ -95,7 +92,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Enter your email and a new password.',
+                      'Enter your email to receive a password reset link.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 40),
@@ -121,18 +118,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 validator: (val) {
                                   if (val == null || val.isEmpty) return 'Email is required';
                                   if (!val.contains('@')) return 'Enter a valid email';
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              CustomTextField(
-                                controller: _newPasswordController,
-                                hintText: 'New Password',
-                                prefixIcon: Icons.lock_outline,
-                                isPassword: true,
-                                validator: (val) {
-                                  if (val == null || val.isEmpty) return 'Password is required';
-                                  if (val.length < 6) return 'Password must be at least 6 characters';
                                   return null;
                                 },
                               ),

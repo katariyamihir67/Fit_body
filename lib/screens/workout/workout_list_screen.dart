@@ -6,6 +6,9 @@ import '../../widgets/staggered_slide_animation.dart';
 import '../../widgets/glass_container.dart';
 import 'workout_detail_screen.dart';
 
+import '../../services/database_service.dart';
+import '../../models/models.dart';
+
 class WorkoutListScreen extends StatefulWidget {
   const WorkoutListScreen({Key? key}) : super(key: key);
 
@@ -16,12 +19,31 @@ class WorkoutListScreen extends StatefulWidget {
 class _WorkoutListScreenState extends State<WorkoutListScreen> {
   String _selectedCategory = 'All';
   final List<String> _categories = ['All', 'Cardio', 'Strength', 'Yoga', 'HIIT'];
+  final _dbService = DatabaseService();
+  List<Workout> _allWorkouts = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWorkouts();
+  }
+
+  void _loadWorkouts() async {
+    final workouts = await _dbService.getWorkouts();
+    if (mounted) {
+      setState(() {
+        _allWorkouts = workouts;
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final filteredWorkouts = _selectedCategory == 'All'
-        ? DummyData.popularWorkouts
-        : DummyData.popularWorkouts.where((w) => w.category == _selectedCategory).toList();
+        ? _allWorkouts
+        : _allWorkouts.where((w) => w.category == _selectedCategory).toList();
 
     return SafeArea(
       child: Column(
@@ -129,14 +151,17 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
                     itemCount: filteredWorkouts.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
+                      final workout = filteredWorkouts[index];
                       return StaggeredSlideAnimation(
                         index: index,
                         child: WorkoutCard(
-                          workout: filteredWorkouts[index],
-                          onTap: () {
+                          workout: workout,
+                          onTap: () async {
+                            final fullWorkout = await _dbService.getWorkoutDetail(workout.id);
+                            if (!mounted) return;
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => WorkoutDetailScreen(workout: filteredWorkouts[index]),
+                                builder: (_) => WorkoutDetailScreen(workout: fullWorkout),
                               ),
                             );
                           },

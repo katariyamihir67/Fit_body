@@ -15,6 +15,7 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
+  final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _weightController;
   late TextEditingController _heightController;
@@ -68,6 +69,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+    
     setState(() => _isLoading = true);
     await _authService.updateUserProfile({
       'name': _nameController.text.trim(),
@@ -112,7 +115,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
         : SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
-        child: Column(
+        child: Form(
+          key: _formKey,
+          child: Column(
           children: [
             Center(
               child: GestureDetector(
@@ -148,6 +153,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               hintText: 'Full Name',
               prefixIcon: Icons.person_outline,
               controller: _nameController,
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) return 'Name is required';
+                return null;
+              },
             ),
             const SizedBox(height: 20),
             
@@ -158,6 +167,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     hintText: 'Age',
                     prefixIcon: Icons.cake_outlined,
                     controller: _ageController,
+                    validator: (val) {
+                      if (val == null || val.isEmpty) return 'Required';
+                      if (int.tryParse(val) == null) return 'Invalid';
+                      return null;
+                    },
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -166,6 +180,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     hintText: 'Weight (kg)',
                     prefixIcon: Icons.monitor_weight_outlined,
                     controller: _weightController,
+                    validator: (val) {
+                      if (val == null || val.isEmpty) return 'Required';
+                      if (double.tryParse(val) == null) return 'Invalid';
+                      return null;
+                    },
                   ),
                 ),
               ],
@@ -175,6 +194,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               hintText: 'Height (cm)',
               prefixIcon: Icons.height,
               controller: _heightController,
+              validator: (val) {
+                if (val == null || val.isEmpty) return 'Required';
+                if (int.tryParse(val) == null) return 'Invalid';
+                return null;
+              },
             ),
             const SizedBox(height: 20),
 
@@ -215,6 +239,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               onPressed: _saveProfile,
             ),
           ],
+        ),
         ),
       ),
     );

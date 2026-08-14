@@ -2,8 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'screens/splash/splash_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    // If Firebase config is missing, catch error
+    debugPrint("Firebase not configured: $e");
+  }
+  
   runApp(
     MultiProvider(
       providers: [
@@ -15,7 +24,6 @@ void main() {
 }
 
 class AppState extends ChangeNotifier {
-  // We will manage global states here (like bottom nav index)
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
 
@@ -33,7 +41,7 @@ class FitBodyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Fit Body',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme, // Using our defined Dark Theme
+      theme: AppTheme.darkTheme,
       home: const SplashScreen(),
     );
   }

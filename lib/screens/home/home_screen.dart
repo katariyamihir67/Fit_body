@@ -13,6 +13,9 @@ import '../../widgets/staggered_slide_animation.dart';
 import '../workout/workout_detail_screen.dart';
 import '../../services/auth_service.dart';
 
+import '../../services/database_service.dart';
+import '../../models/models.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
@@ -24,11 +27,15 @@ class _HomeScreenState extends State<HomeScreen> {
   String _userName = 'Agent';
   String? _profileImagePath;
   final _authService = AuthService();
+  final _dbService = DatabaseService();
+  List<Workout> _popularWorkouts = [];
+  bool _isLoadingWorkouts = true;
 
   @override
   void initState() {
     super.initState();
     _loadUserData();
+    _loadWorkouts();
   }
 
   void _loadUserData() async {
@@ -41,12 +48,24 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _loadWorkouts() async {
+    await _dbService.seedDatabaseIfEmpty();
+    final workouts = await _dbService.getWorkouts();
+    if (mounted) {
+      setState(() {
+        _popularWorkouts = workouts;
+        _isLoadingWorkouts = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Stack(
         children: [
           // Depth background glow
+          // ... (existing glow code)
           Positioned(
             top: -80,
             right: -60,
@@ -140,21 +159,27 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 28),
 
                 // Hero workout card
-                StaggeredSlideAnimation(
-                  index: 1,
-                  child: HeroWorkoutCard(
-                    workout: DummyData.popularWorkouts.first,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => WorkoutDetailScreen(
-                            workout: DummyData.popularWorkouts.first,
+                if (_popularWorkouts.isNotEmpty)
+                  StaggeredSlideAnimation(
+                    index: 1,
+                    child: HeroWorkoutCard(
+                      workout: _popularWorkouts.first,
+                      onTap: () async {
+                        final fullWorkout = await _dbService.getWorkoutDetail(_popularWorkouts.first.id);
+                        if (!mounted) return;
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => WorkoutDetailScreen(
+                              workout: fullWorkout,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                        );
+                      },
+                    ),
+                  )
+                else if (_isLoadingWorkouts)
+                  const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+                
                 const SizedBox(height: 28),
 
                 // Stats Row
@@ -230,21 +255,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                if (_isLoadingWorkouts)
+                  const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                else if (_popularWorkouts.isEmpty)
+                   const Center(child: Text("No workouts found", style: TextStyle(color: AppColors.textSecondary)))
+                else
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: DummyData.popularWorkouts.length > 4 ? 4 : DummyData.popularWorkouts.length,
+                  itemCount: _popularWorkouts.length > 4 ? 4 : _popularWorkouts.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 16),
                   itemBuilder: (context, index) {
-                    final workout = DummyData.popularWorkouts[index];
+                    final workout = _popularWorkouts[index];
                     return StaggeredSlideAnimation(
                       index: index + 6,
                       child: WorkoutCard(
                         workout: workout,
-                        onTap: () {
+                        onTap: () async {
+                          final fullWorkout = await _dbService.getWorkoutDetail(workout.id);
+                          if (!mounted) return;
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => WorkoutDetailScreen(workout: workout),
+                              builder: (_) => WorkoutDetailScreen(workout: fullWorkout),
                             ),
                           );
                         },

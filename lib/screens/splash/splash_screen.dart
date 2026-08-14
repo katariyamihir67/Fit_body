@@ -49,18 +49,28 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void _routeUser() async {
-    await Future.delayed(const Duration(seconds: 3));
-    final isLoggedIn = await _authService.isLoggedIn();
-    if (!mounted) return;
+    try {
+      await Future.delayed(const Duration(seconds: 3));
+      final isLoggedIn = await _authService.isLoggedIn();
+      if (!mounted) return;
 
-    if (isLoggedIn) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainWrapper()),
-      );
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-      );
+      if (isLoggedIn) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainWrapper()),
+        );
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+        );
+      }
+    } catch (e) {
+      debugPrint("Routing error: $e");
+      // Fallback to onboarding if something goes wrong
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+        );
+      }
     }
   }
 
